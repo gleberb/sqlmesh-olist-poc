@@ -1,0 +1,21 @@
+test_dim_sellers_current_version:
+  model: olist_gold.dim_sellers
+  inputs:
+    olist_silver.slv_sellers_scd2:
+      rows:
+        - {seller_id: "s1", seller_zip_code_prefix: "01001", seller_city: "CAMPINAS", seller_state: "SP", valid_from: "2017-01-01 00:00:00", valid_to: null}
+  outputs:
+    query:
+      rows:
+        - {seller_sk: "359ee7647789f75dbdb21b3f686de96d", seller_id: "s1", seller_zip_code_prefix: "01001", seller_city: "CAMPINAS", seller_state: "SP", seller_region: "SUDESTE", valid_from: "2017-01-01 00:00:00", valid_to: null, is_current: true}
+
+test_dim_sellers_closed_version:
+  model: olist_gold.dim_sellers
+  inputs:
+    olist_silver.slv_sellers_scd2:
+      rows:
+        - {seller_id: "s1", seller_zip_code_prefix: "01001", seller_city: "CAMPINAS", seller_state: "RS", valid_from: "2017-01-01 00:00:00", valid_to: "2017-06-01 00:00:00"}
+  outputs:
+    query:
+      rows:
+        - {seller_sk: "359ee7647789f75dbdb21b3f686de96d", seller_id: "s1", seller_zip_code_prefix: "01001", seller_city: "CAMPINAS", seller_state: "RS", seller_region: "SUL", valid_from: "2017-01-01 00:00:00", valid_to: "2017-06-01 00:00:00", is_current: false}

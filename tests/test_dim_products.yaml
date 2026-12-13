@@ -1,0 +1,10 @@
+test_dim_products_adds_surrogate_key:
+  model: olist_gold.dim_products
+  inputs:
+    olist_silver.slv_products:
+      rows:
+        - {product_id: "p1", product_category_name: "beleza_saude", product_category_name_english: "health_beauty", product_name_length: 40, product_description_length: 250, product_photos_qty: 2, product_weight_g: 500.0, product_length_cm: 20.0, product_height_cm: 10.0, product_width_cm: 15.0, _ingested_at: "2017-01-01 00:00:00"}
+  outputs:
+    query:
+      rows:
+        - {product_sk: "ec6ef230f1828039ee794566b9c58adc", product_id: "p1", product_category_name: "beleza_saude", product_category_name_english: "health_beauty", product_name_length: 40, product_description_length: 250, product_photos_qty: 2, product_weight_g: 500.0, product_length_cm: 20.0, product_height_cm: 10.0, product_width_cm: 15.0}

@@ -1,0 +1,75 @@
+test_slv_products:
+  model: olist_silver.slv_products
+  inputs:
+    olist_bronze.brz_products:
+      # Translated category
+      - product_id: "prod_001"
+        product_category_name: "beleza_saude"
+        product_name_lenght: 40
+        product_description_lenght: 250
+        product_photos_qty: 2
+        product_weight_g: 500.0
+        product_length_cm: 20.0
+        product_height_cm: 10.0
+        product_width_cm: 15.0
+        _ingested_at: "2017-01-10 08:00:00"
+      # Missing/blank category -> falls back to 'uncategorized'
+      - product_id: "prod_002"
+        product_category_name: ""
+        product_name_lenght: 30
+        product_description_lenght: 120
+        product_photos_qty: 1
+        product_weight_g: 300.0
+        product_length_cm: 15.0
+        product_height_cm: 8.0
+        product_width_cm: 12.0
+        _ingested_at: "2017-01-10 08:00:00"
+      # Untranslated category -> falls back to original Portuguese name
+      - product_id: "prod_003"
+        product_category_name: "categoria_nova"
+        product_name_lenght: 25
+        product_description_lenght: 100
+        product_photos_qty: 1
+        product_weight_g: 200.0
+        product_length_cm: 10.0
+        product_height_cm: 5.0
+        product_width_cm: 10.0
+        _ingested_at: "2017-01-10 08:00:00"
+    olist_seeds.seed_category_translation:
+      - product_category_name: "beleza_saude"
+        product_category_name_english: "health_beauty"
+  outputs:
+    query:
+      - product_id: "prod_001"
+        product_category_name: "beleza_saude"
+        product_category_name_english: "health_beauty"
+        product_name_length: 40
+        product_description_length: 250
+        product_photos_qty: 2
+        product_weight_g: 500.0
+        product_length_cm: 20.0
+        product_height_cm: 10.0
+        product_width_cm: 15.0
+        _ingested_at: "2017-01-10 08:00:00"
+      - product_id: "prod_002"
+        product_category_name: "uncategorized"
+        product_category_name_english: "uncategorized"
+        product_name_length: 30
+        product_description_length: 120
+        product_photos_qty: 1
+        product_weight_g: 300.0
+        product_length_cm: 15.0
+        product_height_cm: 8.0
+        product_width_cm: 12.0
+        _ingested_at: "2017-01-10 08:00:00"
+      - product_id: "prod_003"
+        product_category_name: "categoria_nova"
+        product_category_name_english: "categoria_nova"
+        product_name_length: 25
+        product_description_length: 100
+        product_photos_qty: 1
+        product_weight_g: 200.0
+        product_length_cm: 10.0
+        product_height_cm: 5.0
+        product_width_cm: 10.0
+        _ingested_at: "2017-01-10 08:00:00"

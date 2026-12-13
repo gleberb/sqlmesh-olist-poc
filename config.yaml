@@ -1,0 +1,33 @@
+gateways:
+  platform_pg:
+    connection:
+      type: duckdb
+      database: ./warehouse/olist_local.duckdb
+    state_connection:
+      type: postgres
+      host: "{{ env_var('SQLMESH_STATE_HOST', 'localhost') }}"
+      port: 5432
+      user: "{{ env_var('SQLMESH_STATE_USER', 'sqlmesh') }}"
+      password: "{{ env_var('SQLMESH_STATE_PASSWORD', '') }}"
+      database: "{{ env_var('SQLMESH_STATE_DB', 'sqlmesh_state') }}"
+
+  local:
+      connection:
+        type: duckdb
+        database: ./olist_local.duckdb
+
+default_gateway: platform_pg
+
+model_defaults:
+  dialect: duckdb
+  start: 2016-09-01
+
+pinned_environments:
+  - prod
+
+linter:
+  enabled: true
+  rules:
+    - ambiguousorinvalidcolumn
+    - invalidselectstarexpansion
+    - noambiguousprojections

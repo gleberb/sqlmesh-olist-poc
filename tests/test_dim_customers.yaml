@@ -1,0 +1,32 @@
+test_dim_customers_sudeste:
+  model: olist_gold.dim_customers
+  inputs:
+    olist_silver.slv_customers:
+      rows:
+        - {customer_id: "c1", customer_unique_id: "u1", customer_zip_code_prefix: "01001", customer_city: "SAO PAULO", customer_state: "SP", _ingested_at: "2017-01-01 00:00:00"}
+  outputs:
+    query:
+      rows:
+        - {customer_sk: "a9f7e97965d6cf799a529102a973b8b9", customer_id: "c1", customer_unique_id: "u1", customer_zip_code_prefix: "01001", customer_city: "SAO PAULO", customer_state: "SP", customer_region: "SUDESTE"}
+
+test_dim_customers_lowercase_state:
+  model: olist_gold.dim_customers
+  inputs:
+    olist_silver.slv_customers:
+      rows:
+        - {customer_id: "c2", customer_unique_id: "u2", customer_zip_code_prefix: "69900", customer_city: "RIO BRANCO", customer_state: "ac", _ingested_at: "2017-01-01 00:00:00"}
+  outputs:
+    query:
+      rows:
+        - {customer_sk: "9ab62b5ef34a985438bfdf7ee0102229", customer_id: "c2", customer_unique_id: "u2", customer_zip_code_prefix: "69900", customer_city: "RIO BRANCO", customer_state: "ac", customer_region: "NORTE"}
+
+test_dim_customers_unknown_state:
+  model: olist_gold.dim_customers
+  inputs:
+    olist_silver.slv_customers:
+      rows:
+        - {customer_id: "c3", customer_unique_id: "u3", customer_zip_code_prefix: "00000", customer_city: "X", customer_state: "ZZ", _ingested_at: "2017-01-01 00:00:00"}
+  outputs:
+    query:
+      rows:
+        - {customer_sk: "0a3d72134fb3d6c024db4c510bc1605b", customer_id: "c3", customer_unique_id: "u3", customer_zip_code_prefix: "00000", customer_city: "X", customer_state: "ZZ", customer_region: "DESCONHECIDO"}

@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sqlmesh-state-pg
+    environment:
+      POSTGRES_USER: ${SQLMESH_STATE_USER:-sqlmesh}
+      POSTGRES_PASSWORD: ${SQLMESH_STATE_PASSWORD:?Set SQLMESH_STATE_PASSWORD in .env}
+      POSTGRES_DB: ${SQLMESH_STATE_DB:-sqlmesh_state}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg_state_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  floci:
+    image: floci/floci:latest
+    container_name: floci
+    ports:
+      - "4566:4566"
+
+  sqlmesh-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      SQLMESH_STATE_HOST: postgres
+      SQLMESH_STATE_USER: ${SQLMESH_STATE_USER:-sqlmesh}
+      SQLMESH_STATE_PASSWORD: ${SQLMESH_STATE_PASSWORD:?Set SQLMESH_STATE_PASSWORD in .env}
+      SQLMESH_STATE_DB: ${SQLMESH_STATE_DB:-sqlmesh_state}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Set AWS_ACCESS_KEY_ID in .env}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?Set AWS_SECRET_ACCESS_KEY in .env}
+      AWS_ENDPOINT_URL: http://floci:4566
+    depends_on:
+      postgres:
+        condition: service_healthy
+      floci:
+        condition: service_started
+    profiles:
+      - tools
+
+volumes:
+  pg_state_data:

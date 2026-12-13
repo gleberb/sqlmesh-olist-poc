@@ -1,0 +1,25 @@
+test_slv_customers_normalizes_and_dedups:
+  model: olist_silver.slv_customers
+  inputs:
+    olist_bronze.brz_customers:
+      rows:
+        # Older duplicate: latest _ingested_at must win
+        - {customer_id: " c1 ", customer_unique_id: " u1 ", customer_zip_code_prefix: "1001", customer_city: " old city ", customer_state: " rj ", _ingested_at: "2017-01-01 00:00:00"}
+        - {customer_id: "c1", customer_unique_id: "u1", customer_zip_code_prefix: "1001", customer_city: " sao paulo ", customer_state: " sp ", _ingested_at: "2017-01-02 00:00:00"}
+  outputs:
+    query:
+      rows:
+        - {customer_id: "c1", customer_unique_id: "u1", customer_zip_code_prefix: "01001", customer_city: "SAO PAULO", customer_state: "SP", _ingested_at: "2017-01-02 00:00:00"}
+
+test_slv_customers_drops_null_id:
+  model: olist_silver.slv_customers
+  inputs:
+    olist_bronze.brz_customers:
+      columns: {customer_id: TEXT, customer_unique_id: TEXT, customer_zip_code_prefix: TEXT, customer_city: TEXT, customer_state: TEXT, _ingested_at: TIMESTAMP}
+      rows:
+        - {customer_id: null, customer_unique_id: "u9", customer_zip_code_prefix: "1001", customer_city: "x", customer_state: "sp", _ingested_at: "2017-01-01 00:00:00"}
+        - {customer_id: "c2", customer_unique_id: "u2", customer_zip_code_prefix: "12345", customer_city: "y", customer_state: "mg", _ingested_at: "2017-01-01 00:00:00"}
+  outputs:
+    query:
+      rows:
+        - {customer_id: "c2", customer_unique_id: "u2", customer_zip_code_prefix: "12345", customer_city: "Y", customer_state: "MG", _ingested_at: "2017-01-01 00:00:00"}

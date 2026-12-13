@@ -1,0 +1,11 @@
+test_slv_sellers_scd2_normalizes:
+  model: olist_silver.slv_sellers_scd2
+  inputs:
+    olist_bronze.brz_sellers:
+      rows:
+        - {seller_id: " s1 ", seller_zip_code_prefix: "1001", seller_city: " campinas ", seller_state: " sp ", _ingested_at: "2017-01-01 00:00:00"}
+  outputs:
+    query:
+      partial: true
+      rows:
+        - {seller_id: "s1", seller_zip_code_prefix: "01001", seller_city: "CAMPINAS", seller_state: "SP"}

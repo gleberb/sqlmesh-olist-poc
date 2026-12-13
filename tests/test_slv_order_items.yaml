@@ -1,0 +1,35 @@
+test_slv_order_items_dedup_and_total:
+  model: olist_silver.slv_order_items
+  inputs:
+    olist_bronze.brz_order_items:
+      rows:
+        - {order_id: " o1 ", order_item_id: 1, product_id: "p1", seller_id: "s1", shipping_limit_date: "2017-01-05 10:00:00", price: 9.99, freight_value: 1.00, _ingested_at: "2017-01-01 00:00:00"}
+        - {order_id: "o1", order_item_id: 1, product_id: "p1", seller_id: "s1", shipping_limit_date: "2017-01-05 10:00:00", price: 10.50, freight_value: 2.25, _ingested_at: "2017-01-02 00:00:00"}
+  outputs:
+    query:
+      rows:
+        - {order_id: "o1", order_item_id: 1, product_id: "p1", seller_id: "s1", shipping_limit_date: "2017-01-05 10:00:00", price: 10.50, freight_value: 2.25, total_item_amount: 12.75, _ingested_at: "2017-01-02 00:00:00"}
+
+test_slv_order_items_invalid_shipping_date_becomes_null:
+  model: olist_silver.slv_order_items
+  inputs:
+    olist_bronze.brz_order_items:
+      rows:
+        - {order_id: "o2", order_item_id: 2, product_id: "p1", seller_id: "s1", shipping_limit_date: "not-a-date", price: 5.00, freight_value: 0.00, _ingested_at: "2017-01-01 00:00:00"}
+  outputs:
+    query:
+      rows:
+        - {order_id: "o2", order_item_id: 2, product_id: "p1", seller_id: "s1", shipping_limit_date: null, price: 5.00, freight_value: 0.00, total_item_amount: 5.00, _ingested_at: "2017-01-01 00:00:00"}
+
+test_slv_order_items_drops_null_keys:
+  model: olist_silver.slv_order_items
+  inputs:
+    olist_bronze.brz_order_items:
+      columns: {order_id: TEXT, order_item_id: INT, product_id: TEXT, seller_id: TEXT, shipping_limit_date: TEXT, price: DOUBLE, freight_value: DOUBLE, _ingested_at: TIMESTAMP}
+      rows:
+        - {order_id: null, order_item_id: 1, product_id: "p1", seller_id: "s1", shipping_limit_date: "2017-01-05 10:00:00", price: 5.00, freight_value: 1.00, _ingested_at: "2017-01-01 00:00:00"}
+        - {order_id: "o3", order_item_id: 1, product_id: "p1", seller_id: "s1", shipping_limit_date: "2017-01-05 10:00:00", price: 5.00, freight_value: 1.00, _ingested_at: "2017-01-01 00:00:00"}
+  outputs:
+    query:
+      rows:
+        - {order_id: "o3", order_item_id: 1, product_id: "p1", seller_id: "s1", shipping_limit_date: "2017-01-05 10:00:00", price: 5.00, freight_value: 1.00, total_item_amount: 6.00, _ingested_at: "2017-01-01 00:00:00"}

@@ -1,0 +1,58 @@
+test_slv_orders:
+  model: olist_silver.slv_orders
+  vars:
+    start_ts: 2017-01-01 00:00:00
+    end_ts: 2017-01-31 23:59:59
+  inputs:
+    olist_bronze.brz_orders:
+      columns:
+        order_id: TEXT
+        customer_id: TEXT
+        order_status: TEXT
+        order_purchase_timestamp: TIMESTAMP
+        order_approved_at: TIMESTAMP
+        order_delivered_carrier_date: TIMESTAMP
+        order_delivered_customer_date: TIMESTAMP
+        order_estimated_delivery_date: TIMESTAMP
+        _ingested_at: TIMESTAMP
+      rows:
+        # Duplicate order_id: latest _ingested_at should win
+        - order_id: "ord_001"
+          customer_id: "cust_001"
+          order_status: " PROCESSING "
+          order_purchase_timestamp: "2017-01-10 10:00:00"
+          order_approved_at: "2017-01-10 10:15:00"
+          order_delivered_carrier_date: null
+          order_delivered_customer_date: null
+          order_estimated_delivery_date: "2017-01-25 00:00:00"
+          _ingested_at: "2017-01-11 08:00:00"
+        - order_id: "ord_001"
+          customer_id: "cust_001"
+          order_status: " DELIVERED "
+          order_purchase_timestamp: "2017-01-10 10:00:00"
+          order_approved_at: "2017-01-10 10:15:00"
+          order_delivered_carrier_date: "2017-01-12 14:00:00"
+          order_delivered_customer_date: "2017-01-18 16:30:00"
+          order_estimated_delivery_date: "2017-01-25 00:00:00"
+          _ingested_at: "2017-01-19 08:00:00"
+        # Out-of-window order: should be filtered out by @start_ts / @end_ts
+        - order_id: "ord_outside_window"
+          customer_id: "cust_002"
+          order_status: "delivered"
+          order_purchase_timestamp: "2017-02-05 12:00:00"
+          order_approved_at: "2017-02-05 12:30:00"
+          order_delivered_carrier_date: "2017-02-06 09:00:00"
+          order_delivered_customer_date: "2017-02-10 15:00:00"
+          order_estimated_delivery_date: "2017-02-20 00:00:00"
+          _ingested_at: "2017-02-11 08:00:00"
+  outputs:
+    query:
+      - order_id: "ord_001"
+        customer_id: "cust_001"
+        order_status: "delivered"
+        order_purchase_timestamp: "2017-01-10 10:00:00"
+        order_approved_at: "2017-01-10 10:15:00"
+        order_delivered_carrier_date: "2017-01-12 14:00:00"
+        order_delivered_customer_date: "2017-01-18 16:30:00"
+        order_estimated_delivery_date: "2017-01-25 00:00:00"
+        _ingested_at: "2017-01-19 08:00:00"

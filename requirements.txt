@@ -1,0 +1,6 @@
+sqlmesh[duckdb,web]
+psycopg2-binary
+deltalake
+boto3
+pyarrow
+pandas
